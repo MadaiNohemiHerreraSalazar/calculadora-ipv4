@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Sub-redes IPv4 - TINF T4</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --border: #334155;
+            --error-bg: #450a0a;
+            --error-border: #ef4444;
+            --error-text: #fca5a5;
+            --mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 760px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+        .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr auto;
+            gap: 0.75rem;
+            align-items: end;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.35rem; }
+        input {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 0.95rem;
+        }
+        input:focus { outline: none; border-color: var(--primary); }
+        button.btn-primary {
+            padding: 0.68rem 1.4rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button.btn-primary:hover { background: var(--primary-hover); }
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+        .presets span { font-size: 0.8rem; color: var(--muted); margin-right: 0.25rem; }
+        .preset-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.25rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-family: var(--mono);
+            cursor: pointer;
+        }
+        .preset-btn:hover { border-color: var(--primary); color: var(--text); }
+        .error-box {
+            display: none;
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-text);
+            padding: 0.85rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.25rem;
+            font-size: 0.92rem;
+        }
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+        .result-table td {
+            padding: 0.7rem 0.85rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.92rem;
+        }
+        .result-table tr:last-child td { border-bottom: none; }
+        .result-table td:first-child {
+            color: var(--muted);
+            width: 38%;
+            font-weight: 500;
+        }
+        .result-table td:last-child {
+            font-family: var(--mono);
+            color: #38bdf8;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculadora de Sub-redes IPv4</h1>
+        <p class="subtitle">Cálculos realizados diretamente via manipulação bit a bit (32 bits)</p>
+
+        <form id="calc-form" class="form-grid">
+            <div>
+                <label for="ip">Endereço IPv4</label>
+                <input type="text" id="ip" value="172.16.45.200" placeholder="Ex: 172.16.45.200" required>
+            </div>
+            <div>
+                <label for="mascara">Máscara (/CIDR ou Decimal)</label>
+                <input type="text" id="mascara" value="/20" placeholder="Ex: /20 ou 255.255.240.0" required>
+            </div>
+            <button type="submit" class="btn-primary">Calcular</button>
+        </form>
+
+        <div class="presets">
+            <span>Casos de teste:</span>
+            <button type="button" class="preset-btn" onclick="testar('172.16.45.200', '/20')">172.16.45.200 /20</button>
+            <button type="button" class="preset-btn" onclick="testar('192.168.1.10', '255.255.255.0')">192.168.1.10 /24</button>
+            <button type="button" class="preset-btn" onclick="testar('10.20.30.40', '255.0.0.0')">10.20.30.40 /8</button>
+            <button type="button" class="preset-btn" onclick="testar('200.135.80.130', '255.255.255.224')">200.135.80.130 /27</button>
+            <button type="button" class="preset-btn" onclick="testar('172.31.5.9', '255.255.254.0')">172.31.5.9 /23</button>
+            <button type="button" class="preset-btn" onclick="testar('192.168.100.5', '255.255.255.254')">/31 (RFC 3021)</button>
+            <button type="button" class="preset-btn" onclick="testar('8.8.8.8', '255.255.255.255')">/32 (Host único)</button>
+        </div>
+
+        <div id="error-box" class="error-box"></div>
+
+        <table class="result-table" id="result-table">
+            <tbody>
+                <tr><td>Endereço IP (binário)</td><td id="res-ip-bin">-</td></tr>
+                <tr><td>Máscara (prefixo)</td><td id="res-mask-pref">-</td></tr>
+                <tr><td>Máscara (decimal)</td><td id="res-mask-dec">-</td></tr>
+                <tr><td>Máscara (binário)</td><td id="res-mask-bin">-</td></tr>
+                <tr><td>Endereço da rede</td><td id="res-rede">-</td></tr>
+                <tr><td>Endereço de broadcast</td><td id="res-bcast">-</td></tr>
+                <tr><td>Quantidade de hosts</td><td id="res-hosts">-</td></tr>
+                <tr><td>Faixa de hosts</td><td id="res-faixa">-</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const form = document.getElementById('calc-form');
+        const errorBox = document.getElementById('error-box');
+        const resultTable = document.getElementById('result-table');
+
+        async function executarCalculo() {
+            const ip = document.getElementById('ip').value;
+            const mascara = document.getElementById('mascara').value;
+
+            try {
+                const resp = await fetch('/calcular', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ip, mascara })
+                });
+                const json = await resp.json();
+
+                if (!json.sucesso) {
+                    errorBox.textContent = "Erro de validação: " + json.erro;
+                    errorBox.style.display = 'block';
+                    resultTable.style.opacity = '0.35';
+                    return;
+                }
+
+                errorBox.style.display = 'none';
+                resultTable.style.opacity = '1';
+                const d = json.dados;
+
+                document.getElementById('res-ip-bin').textContent = d.ip_binario;
+                document.getElementById('res-mask-pref').textContent = d.mascara_prefixo;
+                document.getElementById('res-mask-dec').textContent = d.mascara_decimal;
+                document.getElementById('res-mask-bin').textContent = d.mascara_binario;
+                document.getElementById('res-rede').textContent = d.endereco_rede;
+                document.getElementById('res-bcast').textContent = d.endereco_broadcast;
+                document.getElementById('res-hosts').textContent = d.quantidade_hosts;
+                document.getElementById('res-faixa').textContent = d.faixa_hosts;
+            } catch (e) {
+                errorBox.textContent = "Falha de comunicação com o servidor.";
+                errorBox.style.display = 'block';
+            }
+        }
+
+        function testar(ip, mascara) {
+            document.getElementById('ip').value = ip;
+            document.getElementById('mascara').value = mascara;
+            executarCalculo();
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            executarCalculo();
+        });
+
+        // Executa o exemplo padrão ao abrir a página
+        window.addEventListener('DOMContentLoaded', executarCalculo);
+    </script>
+</body>
+</html>

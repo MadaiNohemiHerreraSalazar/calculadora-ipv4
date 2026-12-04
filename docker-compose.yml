@@ -1,0 +1,8 @@
+services:
+  calculadora-ipv4:
+    build: .
+    image: seuusuario/calculadora-ipv4:latest
+    container_name: calculadora-ipv4
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
