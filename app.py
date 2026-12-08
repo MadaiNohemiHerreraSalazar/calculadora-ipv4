@@ -76,7 +76,6 @@ def validar_e_converter_mascara(mask_str: str) -> tuple[int, int]:
     while temp & 0x80000000:
         prefixo += 1
         temp = (temp << 1) & 0xFFFFFFFF
-
     return mask_int, prefixo
 
 
